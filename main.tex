@@ -1,0 +1,372 @@
+% ============================================================
+% Accessible Beamer Template (PDF/UA + WCAG-AA compliant)
+% ============================================================
+
+\DocumentMetadata{
+  lang          = en,
+  pdfversion    = 2.0,
+  pdfstandard   = UA-2,
+  tagging-setup = {math/setup=mathml-SE, extra-modules={verbatim-mo}},
+  testphase     =phase-III,
+  testphase     =math}
+
+\documentclass[frame-title-arg]{ltx-talk} % replaces beamer in LuaHBTeX 1.22.0
+
+% ------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{hyperref}
+%\usepackage{tagpdf} % handled by  DocumentMetadata
+
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usetikzlibrary { decorations.pathmorphing, decorations.pathreplacing, decorations.shapes, } 
+
+% ------------------------------------------------------------
+% PDF Metadata
+% ------------------------------------------------------------
+\hypersetup{
+  pdftitle={Python Programming Foundations},
+  pdfauthor={Yifeng Zhu},
+  pdfsubject={Accessible Python programming lecture slides},
+  pdfkeywords={Python, programming, accessibility, education}
+}
+
+% ------------------------------------------------------------
+% Tagging Setup (Handled by tagging-setup in DocumentMetadata)
+% ------------------------------------------------------------
+% \tagpdfsetup{
+%   activate-all,
+%   uncompress,
+%   interwordspace=true
+% }
+
+% Causes error that a paragraph 
+
+\tagpdfsetup{role / new-tag = section / H1}   % instead of H2 the type section could be used
+\tagpdfsetup{role / new-tag = frametitle / H2} % instead of H3 the type frametitle could be used
+
+% Root document tag
+% \tagstructbegin{tag=Document}
+
+% ------------------------------------------------------------
+% Heading hierarchy
+% ------------------------------------------------------------
+% \ExplSyntaxOn
+% % Sections -> H2
+% \AddToHook{beamer/section begin}{
+%   \tagstructbegin{tag=H2}
+% }
+% \AddToHook{beamer/section end}{
+%   \tagstructend
+% }
+% 
+% % Frames -> H3
+% \AddToHook{beamer/frame begin}{
+%   \tagstructbegin{tag=H3}
+% }
+% \AddToHook{beamer/frame end}{
+%   \tagstructend
+% }
+% \ExplSyntaxOff
+
+% ------------------------------------------------------------
+% High-contrast visual theme (WCAG AA)
+% ------------------------------------------------------------
+%\usetheme{Madrid}
+
+% \setbeamercolor{normal text}{fg=black,bg=white}
+
+
+% \setbeamercolor{frametitle}{fg=black,bg=white}
+% Equiv in ltx-talk
+\EditInstance{header}{std}{
+  background-color = white,
+  color            = black,
+}
+
+
+% \setbeamercolor{title}{fg=black}
+\EditInstance{titlepage-element}{title}{color=black}
+\EditInstance{titlepage-element}{subtitle}{color=black}
+
+% \setbeamercolor{structure}{fg=black}
+% \setbeamercolor{item}{fg=black}
+
+% ------------------------------------------------------------
+% Code listings (high contrast)
+% ------------------------------------------------------------
+\definecolor{codebg}{rgb}{0.92,0.92,0.92}
+\definecolor{codekw}{rgb}{0.0,0.0,0.6}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small\color{black},
+  keywordstyle=\color{codekw}\bfseries,
+  frame=single,
+  rulecolor=\color{black},
+  breaklines=true,
+  showstringspaces=false,
+  language=Python
+}
+
+% ------------------------------------------------------------
+% Tagged PDF support for listings
+% Workaround from Ulrike Fischer: https://github.com/latex3/tagging-project/issues/70
+% ------------------------------------------------------------
+\DeclareInstance{blockenv}{lstlisting}{display}
+{
+  name                = lstlisting,
+  tag-name            = verbatim,
+  tag-attr-class      = ,
+  tagging-recipe      = standard,
+  inner-level-counter = ,
+  increment-level     = false,
+  setup-code          = ,
+  block-instance      = displayblock,
+  inner-instance      = ,
+  final-code          = \tagpdfsetup{paratag=codeline}\ignorespaces,
+  tagging-suppress-paras = true
+}
+
+\makeatletter\ExplSyntaxOn
+\lst@UserCommand\lstrenewenvironment#1#2#{%
+    \cs_undefine:c{#1@}
+    \let\lst@arg\@empty
+    \lst@XConvert{#1}\@nil
+    \expandafter\lstnewenvironment@\lst@arg{#1}{#2}}
+\ExplSyntaxOff
+
+\lstrenewenvironment{lstlisting}[2][]{%
+   \MathCollectFalse
+   \UseInstance{blockenv}{lstlisting} {}
+   \lst@TestEOLChar{#2}%
+   \lstset{#1}%
+   \csname\@lst @SetFirstNumber\endcsname%
+ }{%
+   \@nobreakfalse
+   \csname\@lst @SaveFirstNumber\endcsname%
+   \endblockenv
+ }
+\makeatother
+
+% ------------------------------------------------------------
+% TikZ defaults (visibility)
+% ------------------------------------------------------------
+\tikzset{
+  every path/.style={draw=black, line width=0.8pt},
+  every node/.style={text=black}
+}
+
+% ------------------------------------------------------------
+% Accessible Figure Macro (AUTO alt-text)
+% ------------------------------------------------------------
+\newcommand{\AccessibleTikZ}[2]{%
+  \tagstructbegin{tag=Figure, alt={#1}}\tagmcbegin{}%
+{#2}%
+  \tagmcend\tagstructend%
+}
+
+% ------------------------------------------------------------
+% Title Information
+% ------------------------------------------------------------
+\title{Python Programming Foundations}
+\subtitle{Core Language, Abstractions, and Execution Model}
+\author{Yifeng Zhu}
+\institute{University of Maine}
+\date{}
+
+% ============================================================
+\begin{document}
+
+% ------------------ TITLE (H1) -------------------------------
+\begin{frame}{}
+  %\tagstructbegin{tag=H1} % Handled by \tagsetup{role/new-tag = Title/H1}
+  \maketitle[framestyle = wallpaper]
+  %\tagstructend
+\end{frame}
+
+% ============================================================
+\section{How Python Thinks}
+
+\begin{frame}{Python’s Execution Model}
+\begin{itemize}
+  \item Everything in Python is an \textbf{object}
+  \item Variables are \textbf{references}, not storage
+  \item Types belong to objects, not variable names
+\end{itemize}
+
+\medskip
+\textbf{Mental model:} names \textrightarrow objects in memory
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Variables Are References}
+
+\AccessibleTikZ
+{Diagram showing variable x referencing a single integer object with value forty-two in memory.}
+{ \centering
+\begin{tikzpicture}
+\node[draw, rectangle, minimum width=2cm, minimum height=1cm] (x) {x};
+\node[draw, rectangle, minimum width=2cm, minimum height=1cm, right=3cm of x] (obj) {42};
+\draw[->] (x) -- (obj);
+\end{tikzpicture} }
+
+\medskip
+\texttt{x = 42} binds the name \texttt{x} to an object.
+\end{frame}
+
+% ============================================================
+\section{Containers}
+
+\begin{frame*}{Core Container Types}
+\begin{itemize}
+  \item \textbf{list} — ordered, mutable
+  \item \textbf{tuple} — ordered, immutable
+  \item \textbf{set} — unordered, unique
+  \item \textbf{dict} — key--value mapping
+\end{itemize}
+
+\medskip
+Containers store \emph{references} to objects.
+\end{frame*}
+
+% ------------------------------------------------------------
+\begin{frame*}{Lists and Slicing}
+
+\begin{lstlisting}
+nums = [10, 20, 30, 40, 50]
+nums[1:4]
+\end{lstlisting}
+
+\AccessibleTikZ
+{Diagram showing a list of five elements with indices zero through four, highlighting a slice from index one through three.}
+{
+\centering
+\begin{tikzpicture}
+\node[draw, rectangle] (a) {10};
+\node[draw, rectangle, right=0.4cm of a] (b) {20};
+\node[draw, rectangle, right=0.4cm of b] (c) {30};
+\node[draw, rectangle, right=0.4cm of c] (d) {40};
+\node[draw, rectangle, right=0.4cm of d] (e) {50};
+\draw[decorate,decoration={brace,amplitude=5pt}]
+(b.north) -- (d.north) node[midway,above=6pt]{\texttt{nums[1:4]}};
+\end{tikzpicture}
+}
+
+\end{frame*}
+
+% ============================================================
+\section{Copying Lists}
+
+\begin{frame*}{Reference Copy}
+
+\begin{lstlisting}
+a = [1, 2, 3]
+b = a
+\end{lstlisting}
+
+\AccessibleTikZ
+{Diagram showing two variables referencing the same list object, illustrating reference assignment in Python.}
+{
+\centering
+\begin{tikzpicture}
+\node[draw] (a) {a};
+\node[draw, below=1cm of a] (b) {b};
+\node[draw, rectangle, right=3cm of a] (list) {1 \quad 2 \quad 3};
+\draw[->] (a) -- (list);
+\draw[->] (b) -- (list);
+\end{tikzpicture}
+}
+
+\end{frame*}
+
+% ------------------------------------------------------------
+\begin{frame*}{Shallow Copy}
+
+\begin{lstlisting}
+b = a.copy()
+\end{lstlisting}
+
+\AccessibleTikZ
+{Diagram showing two variables referencing separate list objects that contain identical values.}
+{
+\centering
+\begin{tikzpicture}
+\node[draw] (a) {a};
+\node[draw, below=1cm of a] (b) {b};
+%
+\node[draw, rectangle, right=3cm of a] (list1) {1 \quad 2 \quad 3};
+\node[draw, rectangle, right=3cm of b] (list2) {1 \quad 2 \quad 3};
+%
+\draw[->] (a) -- (list1);
+\draw[->] (b) -- (list2);
+\end{tikzpicture}
+}
+
+\end{frame*}
+
+% ============================================================
+\section{Loops and Flow Control}
+
+\begin{frame*}{Looping Over Containers}
+
+\begin{lstlisting}
+for x in nums:
+    print(x)
+\end{lstlisting}
+
+\AccessibleTikZ
+{Diagram illustrating iteration flowing left to right through a list, assigning each element to a loop variable.}
+{
+\centering
+\begin{tikzpicture}
+\node[draw] (a) {10};
+\node[draw, right=0.6cm of a] (b) {20};
+\node[draw, right=0.6cm of b] (c) {30};
+
+\draw[->] (a.north) to[out=60,in=120] (b.north);
+\draw[->] (b.north) to[out=60,in=120] (c.north);
+\end{tikzpicture}
+}
+
+\end{frame*}
+
+% ============================================================
+\section{Functions and Objects}
+
+\begin{frame*}{Functions}
+
+\begin{lstlisting}
+def add(a, b):
+    return a + b
+\end{lstlisting}
+
+\begin{itemize}
+  \item Groups reusable logic
+  \item Returns computed values
+\end{itemize}
+\end{frame*}
+
+% ============================================================
+\section{Summary}
+
+\begin{frame*}{Key Takeaways}
+
+\begin{itemize}
+  \item Variables reference objects
+  \item Containers store references
+  \item Copying behavior matters
+  \item Iteration pulls values incrementally
+\end{itemize}
+
+\medskip
+Write code that emphasizes \emph{clarity and intent}.
+\end{frame*}
+
+% ============================================================
+\end{document}
+%\tagstructend
